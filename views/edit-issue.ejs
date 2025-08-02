@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Edit Issue - CivicTrack</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+            <nav>
+                <a href="/home">Dashboard</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="edit-issue-form">
+            <div class="container">
+                <h2>Edit Issue</h2>
+                <% if (error) { %>
+                    <div class="error-message"><%= error %></div>
+                <% } %>
+                <form action="/issue/<%= issue.id %>/edit" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Roads" <%= issue.category === 'Roads' ? 'selected' : '' %>>Roads</option>
+                            <option value="Streetlights" <%= issue.category === 'Streetlights' ? 'selected' : '' %>>Streetlights</option>
+                            <option value="Garbage" <%= issue.category === 'Garbage' ? 'selected' : '' %>>Garbage</option>
+                            <option value="Water" <%= issue.category === 'Water' ? 'selected' : '' %>>Water</option>
+                            <option value="Electricity" <%= issue.category === 'Electricity' ? 'selected' : '' %>>Electricity</option>
+                            <option value="Other" <%= issue.category === 'Other' ? 'selected' : '' %>>Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="4" required><%= issue.description %></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" value="<%= issue.location %>" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="images">Add Images (optional)</label>
+                        <input type="file" id="images" name="images" multiple accept="image/*" />
+                        <p class="form-help">You can upload additional photos to help illustrate the issue.</p>
+                    </div>
+
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="anonymous" name="anonymous" <%= issue.anonymous ? 'checked' : '' %> />
+                        <label for="anonymous">Report Anonymously</label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Update Issue</button>
+                    <a href="/profile" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CivicTrack. Made for the Odoo x CGC Mohali Hackathon.</p>
+        </div>
+    </footer>
+</body>
+</html>

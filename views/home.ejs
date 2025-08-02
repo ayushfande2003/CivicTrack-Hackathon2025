@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack - Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <script src="/js/main.js"></script>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+            <nav>
+                <% if (user) { %>
+                    <div class="user-profile-header">
+                        <div class="avatar-header">
+                            <% if (user.avatar) { %>
+                                <img src="<%= user.avatar %>" alt="Profile Picture" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <% } else { %>
+                                <div class="avatar-placeholder-header"><%= user.username.charAt(0).toUpperCase() %></div>
+                            <% } %>
+                        </div>
+                        <span>Welcome, <%= user.username %>!</span>
+                    </div>
+                    <a href="/report" class="btn btn-secondary">Report New Issue</a>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/profile" class="btn btn-secondary">Profile</a>
+                    <a href="/logout">Logout</a>
+                <% } else { %>
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                <% } %>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="dashboard">
+            <div class="container">
+                <h2>All Issues</h2>
+                
+                <div class="dashboard-section">
+                    <div class="section-header">
+                        <% if (user) { %>
+                            <a href="/dashboard" class="btn btn-primary">View Dashboard</a>
+                            <a href="/report" class="btn btn-primary">Report New Issue</a>
+                        <% } else { %>
+                            <a href="/report" class="btn btn-primary">Report New Issue</a>
+                        <% } %>
+                    </div>
+
+<form id="filter-form" method="GET" action="/home" class="filter-form">
+    <label for="search-input">Search Issues:</label>
+    <input type="text" id="search-input" name="search" value="<%= typeof search !== 'undefined' ? search : '' %>" placeholder="Search by description or location" />
+
+    <label for="category-filter">Category:</label>
+    <select id="category-filter" name="category">
+        <option value="">All</option>
+        <option value="Roads" <%= category === 'Roads' ? 'selected' : '' %>>Roads</option>
+        <option value="Streetlights" <%= category === 'Streetlights' ? 'selected' : '' %>>Streetlights</option>
+        <option value="Garbage" <%= category === 'Garbage' ? 'selected' : '' %>>Garbage</option>
+        <option value="Water" <%= category === 'Water' ? 'selected' : '' %>>Water</option>
+        <option value="Electricity" <%= category === 'Electricity' ? 'selected' : '' %>>Electricity</option>
+        <option value="Other" <%= category === 'Other' ? 'selected' : '' %>>Other</option>
+    </select>
+
+    <label for="status-filter">Status:</label>
+    <select id="status-filter" name="status">
+        <option value="">All</option>
+        <option value="Reported" <%= status === 'Reported' ? 'selected' : '' %>>Reported</option>
+        <option value="In Progress" <%= status === 'In Progress' ? 'selected' : '' %>>In Progress</option>
+        <option value="Resolved" <%= status === 'Resolved' ? 'selected' : '' %>>Resolved</option>
+    </select>
+
+    <label for="distance-filter">Max Distance (km):</label>
+    <input type="number" id="distance-filter" name="distance" min="0" step="1" value="<%= distance || '' %>" placeholder="Any" />
+
+    <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+</form>
+
+                    <% if (typeof allIssues !== 'undefined' && allIssues.length > 0) { %>
+                        <div class="issues-grid">
+                            <% allIssues.forEach(issue => { %>
+                                <div class="issue-card">
+                                    <div class="issue-image">
+                                        <% if (issue.images && issue.images.length > 0) { %>
+                                            <img src="<%= issue.images[0] %>" alt="<%= issue.category %>">
+                                        <% } else { %>
+                                            <div class="placeholder-image">No Image</div>
+                                        <% } %>
+                                    </div>
+                                    <div class="issue-content">
+                                        <h3><%= issue.category %>: <%= issue.description.substring(0, 30) %>...</h3>
+                                        <p class="issue-location"><%= issue.location %></p>
+                                        <p class="issue-distance"><%= issue.distance || 'Unknown' %> km away</p>
+                                        <div class="issue-status <%= issue.status.toLowerCase().replace(' ', '-') %>">
+                                            <%= issue.status %>
+                                        </div>
+                                        <p class="issue-date"><%= new Date(issue.date_reported).toLocaleString() %></p>
+                                        
+                                        <% if (issue.assigned_date || issue.in_progress_date || issue.resolved_date) { %>
+                                        <div class="issue-progress">
+                                            <h4>Progress:</h4>
+                                            <ul>
+                                                <% if (issue.assigned_date) { %>
+                                                <li>Assigned to municipal worker: <%= new Date(issue.assigned_date).toLocaleString() %></li>
+                                                <% } %>
+                                                <% if (issue.in_progress_date) { %>
+                                                <li>Marked "In Progress": <%= new Date(issue.in_progress_date).toLocaleString() %></li>
+                                                <% } %>
+                                                <% if (issue.resolved_date) { %>
+                                                <li>Resolved: <%= new Date(issue.resolved_date).toLocaleString() %></li>
+                                                <% } %>
+                                            </ul>
+                                        </div>
+                                        <% } %>
+                                        
+                                        <a href="/issue/<%= issue.id %>" class="btn btn-secondary">View Details</a>
+                                    </div>
+                                </div>
+                            <% }); %>
+                        </div>
+                    <% } else { %>
+                        <p>No issues found. <a href="/report">Report an issue</a>.</p>
+                    <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

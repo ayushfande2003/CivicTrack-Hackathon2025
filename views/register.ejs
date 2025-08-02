@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack - Register</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <script src="/js/main.js"></script>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+        </div>
+    </header>
+
+    <main>
+        <section class="auth-form">
+            <div class="container">
+                <div class="form-container">
+                    <h2>Create an Account</h2>
+                    <% if (error) { %>
+                        <div class="error-message"><%= error %></div>
+                    <% } %>
+                    <form action="/register" method="POST">
+                        <div class="form-group">
+                            <label for="username">Username</label>
+                            <input type="text" id="username" name="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Register</button>
+                    </form>
+                    <p>Already have an account? <a href="/login">Login here</a></p>
+                    <p><a href="/">Go to Home</a></p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CivicTrack. Made for the Odoo x CGC Mohali Hackathon.</p>
+        </div>
+    </footer>
+</body>
+</html>

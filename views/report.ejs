@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack - Report Issue</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <script src="/js/main.js"></script>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+            <nav>
+                <a href="/home">Dashboard</a>
+                <a href="/profile">Profile</a>
+                <a href="/logout">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="report-form">
+            <div class="container">
+                <h2>Report New Issue</h2>
+                <% if (error) { %>
+                    <div class="error-message"><%= error %></div>
+                <% } %>
+                <form action="/report" method="POST" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="category">Category</label>
+                        <select id="category" name="category" required>
+                            <option value="">Select a category</option>
+                            <option value="Roads">Roads</option>
+                            <option value="Streetlights">Streetlights</option>
+                            <option value="Garbage">Garbage</option>
+                            <option value="Water">Water</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="4" required placeholder="Describe the issue in detail..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="location">Location</label>
+                        <input type="text" id="location" name="location" required placeholder="Enter location or use GPS">
+                        <button type="button" class="btn btn-secondary" id="use-gps">Use Current Location</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="images">Images (3-5 photos)</label>
+                        <input type="file" id="images" name="images" multiple accept="image/*">
+                        <p class="form-help">You can upload between 3 to 5 photos to help illustrate the issue.</p>
+                    </div>
+                    
+                    <div class="form-group checkbox-group">
+                        <input type="checkbox" id="anonymous" name="anonymous">
+                        <label for="anonymous">Report Anonymously</label>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary">Submit Report</button>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CivicTrack. Made for the Odoo x CGC Mohali Hackathon.</p>
+        </div>
+    </footer>
+    
+    <script>
+        // Simple GPS mock functionality
+        document.getElementById('use-gps').addEventListener('click', function() {
+            // In a real app, this would use the Geolocation API
+            alert('In a real application, this would use your device\'s GPS to detect your location.');
+            document.getElementById('location').value = 'Current Location (Mock)';
+        });
+    </script>
+</body>
+</html>

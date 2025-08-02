@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack - Issue Details</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <script src="/js/main.js"></script>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+            <nav>
+                <% if (user) { %>
+                    <a href="/dashboard">Dashboard</a>
+                    <a href="/profile">Profile</a>
+                    <a href="/logout">Logout</a>
+                <% } else { %>
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                <% } %>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="issue-detail">
+            <div class="container">
+                <div class="issue-header">
+                    <h2><%= issue.category %>: <%= issue.description %></h2>
+                    <div class="issue-status <%= issue.status.toLowerCase().replace(' ', '-') %>">
+                        <%= issue.status %>
+                    </div>
+                </div>
+                
+                <div class="issue-content">
+                    <div class="issue-images">
+                        <% if (issue.images && issue.images.length > 0) { %>
+                            <% issue.images.forEach(image => { %>
+                                <img src="<%= image %>" alt="<%= issue.category %>">
+                            <% }); %>
+                        <% } else { %>
+                            <div class="placeholder-image">No images available</div>
+                        <% } %>
+                    </div>
+                    
+                    <div class="issue-info">
+                        <div class="info-group">
+                            <h3>Location</h3>
+                            <p><%= issue.location %></p>
+                        </div>
+                        
+                    <div class="info-group">
+                        <h3>Reported</h3>
+                        <p><%= new Date(issue.date_reported).toLocaleString() %></p>
+                    </div>
+                    
+                    <% if (issue.assigned_date) { %>
+                    <div class="info-group">
+                        <h3>Assigned to municipal worker</h3>
+                        <p><%= new Date(issue.assigned_date).toLocaleString() %></p>
+                    </div>
+                    <% } %>
+                    
+                    <% if (issue.in_progress_date) { %>
+                    <div class="info-group">
+                        <h3>Marked "In Progress"</h3>
+                        <p><%= new Date(issue.in_progress_date).toLocaleString() %></p>
+                    </div>
+                    <% } %>
+                    
+                    <% if (issue.resolved_date) { %>
+                    <div class="info-group">
+                        <h3>Resolved</h3>
+                        <p><%= new Date(issue.resolved_date).toLocaleString() %></p>
+                    </div>
+                    <% } %>
+                        
+                        <div class="info-group">
+                            <h3>Distance</h3>
+                            <p><%= issue.distance || 'Unknown' %> km away</p>
+                        </div>
+                        
+                        <div class="info-group">
+                            <h3>Reported by</h3>
+                            <% if (issue.anonymous) { %>
+                                <p>Anonymous User</p>
+                            <% } else if (user) { %>
+                                <p><%= user.username %></p>
+                            <% } else { %>
+                                <p>Registered User</p>
+                            <% } %>
+                        </div>
+                        
+                        <div class="info-group">
+                            <h3>Description</h3>
+                            <p><%= issue.description %></p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="issue-actions">
+                    <% if (user) { %>
+                    <a href="/dashboard" class="btn btn-primary">Back to Dashboard</a>
+                    <% if (!issue.assigned_date) { %>
+                    <form action="/issue/<%= issue.id %>/assign" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary">Assign to Municipal Worker</button>
+                    </form>
+                    <% } else if (!issue.in_progress_date) { %>
+                    <form action="/issue/<%= issue.id %>/in-progress" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary">Mark as In Progress</button>
+                    </form>
+                    <% } else if (!issue.resolved_date) { %>
+                    <form action="/issue/<%= issue.id %>/resolve" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-secondary">Mark as Resolved</button>
+                    </form>
+                    <% } %>
+                    <button class="btn btn-secondary" id="share-issue-btn">Share Issue</button>
+                <% } else { %>
+                    <p><a href="/login">Login</a> to track progress or report similar issues.</p>
+                <% } %>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 CivicTrack. Made for the Odoo x CGC Mohali Hackathon.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.getElementById('share-issue-btn').addEventListener('click', function() {
+            if (navigator.share) {
+                navigator.share({
+                    title: document.title,
+                    text: 'Check out this issue on CivicTrack:',
+                    url: window.location.href
+                }).then(() => {
+                    console.log('Issue shared successfully');
+                }).catch((error) => {
+                    console.error('Error sharing:', error);
+                    alert('Error sharing the issue.');
+                });
+            } else {
+                // Fallback: copy URL to clipboard
+                navigator.clipboard.writeText(window.location.href).then(() => {
+                    alert('Issue URL copied to clipboard.');
+                }).catch(() => {
+                    alert('Sharing not supported and failed to copy URL.');
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrack - Home</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <script src="/js/main.js"></script>
+    <header>
+        <div class="container">
+            <h1 class="logo">CivicTrack</h1>
+            <nav>
+                <% if (user) { %>
+                    <div class="user-profile-header">
+                        <div class="avatar-header">
+                            <% if (user.avatar) { %>
+                                <img src="<%= user.avatar %>" alt="Profile Picture" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover;">
+                            <% } else { %>
+                                <div class="avatar-placeholder-header"><%= user.username.charAt(0).toUpperCase() %></div>
+                            <% } %>
+                        </div>
+                        <span>Welcome, <%= user.username %>!</span>
+                    </div>
+                    <a href="/home">My Dashboard</a>
+                    <a href="/profile" class="btn btn-secondary">Profile</a>
+                    <a href="/logout">Logout</a>
+                <% } else { %>
+                    <a href="/login">Login</a>
+                    <a href="/register">Register</a>
+                <% } %>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <% if (user) { %>
+        <section class="hero">
+            <div class="container">
+                <h2>Report and Track Civic Issues</h2>
+                <p>Help improve your community by reporting issues like potholes, garbage, and broken streetlights.</p>
+                <% if (!user) { %>
+                    <a href="/register" class="btn btn-primary">Get Started</a>
+                <% } else { %>
+                    <a href="/report" class="btn btn-primary">Report New Issue</a>
+                <% } %>
+            </div>
+        </section>
+
+        <section class="issues">
+            <div class="container">
+                <h2>Nearby Issues</h2>
+                <div class="issues-grid">
+                    <% issues.forEach(issue => { %>
+                        <div class="issue-card">
+                            <div class="issue-image">
+                                <% if (issue.images && issue.images.length > 0) { %>
+                                    <img src="<%= issue.images[0] %>" alt="<%= issue.category %>">
+                                <% } else { %>
+                                    <div class="placeholder-image">No Image</div>
+                                <% } %>
+                            </div>
+                            <div class="issue-content">
+                                <h3><%= issue.category %>: <%= issue.description.substring(0, 30) %>...</h3>
+                                <p class="issue-location"><%= issue.location %></p>
+                                <p class="issue-distance"><%= issue.distance || 'Unknown' %> km away</p>
+                                <div class="issue-status <%= issue.status.toLowerCase().replace(' ', '-') %>">
+                                    <%= issue.status %>
+                                </div>
+                                <p class="issue-date"><%= new Date(issue.date_reported).toLocaleDateString() %></p>
+                                <a href="/issue/<%= issue.id %>" class="btn btn-secondary">View Details</a>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+        </section>
+    </main>
+</body>
+</html>
